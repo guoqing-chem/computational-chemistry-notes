@@ -18,12 +18,12 @@ LANG = {
  'en': dict(src=HERE.parent / 'English version/qc-handbook', html='en', other='zh', switch='中文',
     title='Computational Chemistry Notes', sub='Mathematics and Algorithms', chap='Chapter {}', part='Part {}', nums=['I','II','III','IV','V'],
     question='Questions for this chapter', card='Math card: ', answers='Answers', note='Note: ', fig='Figure', show='click to open',
-    start='Start reading', contents='Contents', home='Home', here='In this chapter', soon='coming soon', search='Search', none='No results',
+    start='Start reading', contents='Contents', home='Home', soon='coming soon', search='Search', none='No results',
     prev='Previous', next='Next', theme='Switch light/dark', menu='Contents', soonref='This chapter is not online yet'),
  'zh': dict(src=HERE.parent / 'chinese version/qc-handbook', html='zh-CN', other='en', switch='English',
     title='计算化学笔记', sub='数学与算法', chap='第 {} 章', part='第{}篇', nums='一二三四五',
     question='本章要解决的问题', card='数学小卡片：', answers='答案', note='笔记：', fig='图', show='点击展开',
-    start='开始阅读', contents='目录', home='首页', here='本章内容', soon='待更新', search='搜索', none='没有找到',
+    start='开始阅读', contents='目录', home='首页', soon='待更新', search='搜索', none='没有找到',
     prev='上一章', next='下一章', theme='切换深浅色', menu='目录', soonref='这一章还没有更新'),
 }
 esc = html.escape
@@ -269,13 +269,13 @@ def page(lang, title, body, name, mathjs=True):
 def build_lang(lang, pub):
     t = LANG[lang]; parts, labels, titles, texts = scan(t['src'], lang); d = OUT / lang; (d / 'img').mkdir(parents=True)
     plain = lambda s: re.sub(r'\s+', ' ', html.unescape(re.sub(r'<[^>]+>', '', re.sub(r'</(td|th|p|li|summary|figcaption)>', ' ', s)))).strip()
-    def nav(cur):
+    def nav(cur, secs=''):
         h = []
         for k, (p, cs) in enumerate(parts):
             h.append(f'<p class="part">{t["part"].format(t["nums"][k])}<span>{esc(p)}</span></p><ul>')
             for c in cs:
                 x = Chapter(lang, c, '', labels).para(titles[c]); lab = f'<span class="n">{c}</span><span>{x}</span>'
-                h.append(f'<li><a href="ch{c:02d}.html"{" aria-current=page" if c == cur else ""}>{lab}</a></li>' if c in pub
+                h.append(f'<li><a href="ch{c:02d}.html"{" aria-current=page" if c == cur else ""}>{lab}</a>{secs if c == cur else ""}</li>' if c in pub
                          else f'<li><span class="off">{lab}<em>{t["soon"]}</em></span></li>')
             h.append('</ul>')
         return ''.join(h)
@@ -293,14 +293,12 @@ def build_lang(lang, pub):
             if k not in titles: return '<span></span>'
             x = f'<small>{lab}</small>{Chapter(lang, k, "", labels).para(titles[k])}'
             return f'<a class="{cls}" href="ch{k:02d}.html">{x}</a>' if k in pub else f'<span class="{cls} off">{x}<em>{t["soon"]}</em></span>'
-        toc = ''.join(f'<li><a href="#{a}">{f"<span>{x}</span>" if x else ""}{y}</a></li>' for a, x, y in c.toc)
+        toc = '<ul class="secs">' + ''.join(f'<li><a href="#{a}">{f"<span>{x}</span>" if x else ""}{y}</a></li>' for a, x, y in c.toc) + '</ul>'
         main = f'''<div class="layout">
-<nav id="nav" class="side"><a class="homelink" href="index.html">{t['home']}</a>{nav(n)}</nav>
+<nav id="nav" class="side"><a class="homelink" href="index.html">{t['home']}</a>{nav(n, toc)}</nav>
 <main><p class="chapno">{t['chap'].format(n)}</p><h1>{ttl}</h1>
-<details class="toc-m"><summary>{t['here']}</summary><ul>{toc}</ul></details>
 {body}
 <div class="pager">{go(n-1, t['prev'], 'prev')}{go(n+1, t['next'], 'next')}</div></main>
-<aside class="toc"><p>{t['here']}</p><ul>{toc}</ul></aside>
 </div>'''
         (d / f'ch{n:02d}.html').write_text(page(lang, f'{t["chap"].format(n)} {plain(ttl)} · {t["title"]}', main, f'ch{n:02d}.html'), 'utf8')
     src = (t['src'] / 'main.tex').read_text('utf8'); m = re.search(r'\\begin\{tcolorbox\}\[.*?\]\n(.*?)\\end\{tcolorbox\}', src, re.S)
@@ -312,13 +310,16 @@ def build_lang(lang, pub):
     (d / 'search.js').write_text('window.SEARCH=' + json.dumps(index, ensure_ascii=False).replace('</', '<\\/') + ';', 'utf8')
 
 def update_readme():
-    """rewrite the chapter list in README.md between the two markers"""
-    t = LANG['en']; parts, labels, titles, _ = scan(t['src'], 'en'); o = []
-    for k, (p, cs) in enumerate(parts):
-        o.append(f'\n### {t["part"].format(t["nums"][k])}. {p}\n')
-        for c in cs:
-            x = html.unescape(re.sub(r'<[^>]+>', '', Chapter('en', c, '', labels).inline(titles[c])))
-            o.append(f'{c}. [{x}]({SITE}en/ch{c:02d}.html)' if c in PUBLISHED else f'{c}. {x} (coming soon)')
+    """rewrite the chapter list in README.md between the two markers: English first, Chinese below"""
+    data = {l: scan(LANG[l]['src'], l) for l in LANG}; o = []
+    def line(l, c):
+        x = html.unescape(re.sub(r'<[^>]+>', '', Chapter(l, c, '', data[l][1]).inline(data[l][2][c])))
+        if c in PUBLISHED: return f'[{x}]({SITE}{l}/ch{c:02d}.html)' + ('（中文版）' if l == 'zh' else '')
+        return x + ('（中文版，待更新）' if l == 'zh' else ' (coming soon)')
+    for k, (p, cs) in enumerate(data['en'][0]):
+        part = {l: LANG[l]['part'].format(LANG[l]['nums'][k]) for l in LANG}
+        o.append(f'\n### {part["en"]}. {p}<br>{part["zh"]} {data["zh"][0][k][0]}\n')
+        o += [f'{c}. {line("en", c)}<br>\n    {line("zh", c)}' for c in cs]
     f = HERE / 'README.md'; s = f.read_text('utf8')
     a, b = s.index('\n', s.index('<!-- chapters:start')) + 1, s.index('<!-- chapters:end')
     f.write_text(s[:a] + '\n'.join(o) + '\n\n' + s[b:], 'utf8')

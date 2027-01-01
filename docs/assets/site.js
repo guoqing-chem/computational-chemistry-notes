@@ -13,16 +13,25 @@
   var lang=$('.lang'), base=lang.getAttribute('href'), cur='';
   lang.onclick=function(){save('lang',lang.dataset.lang);lang.href=base+(cur?'#'+cur:'')};
   var menu=$('.menu'), nav=$('#nav');
-  if(nav)menu.onclick=function(){menu.setAttribute('aria-expanded',nav.classList.toggle('open'))};
+  if(nav)menu.onclick=function(){menu.setAttribute('aria-expanded',nav.classList.toggle('open'));follow()};
   else menu.remove();
+  // keep the current section visible inside the sidebar, without moving the page
+  function follow(){
+    var a=links&&links[cur]||nav.querySelector('[aria-current]');if(!a||!nav.clientHeight)return;
+    var r=a.getBoundingClientRect(), n=nav.getBoundingClientRect();
+    if(r.top<n.top+60||r.bottom>n.bottom-60)nav.scrollTop+=r.top-n.top-nav.clientHeight/3;
+  }
   var hs=[].slice.call(d.querySelectorAll('main h2[id]')), links={};
-  d.querySelectorAll('.toc a').forEach(function(a){links[a.getAttribute('href').slice(1)]=a});
+  d.querySelectorAll('.secs a').forEach(function(a){
+    links[a.getAttribute('href').slice(1)]=a;
+    a.addEventListener('click',function(){nav.classList.remove('open');menu.setAttribute('aria-expanded',false)});
+  });
   function spy(){
     var id='';hs.forEach(function(h){if(h.getBoundingClientRect().top<120)id=h.id});
-    if(id===cur)return;if(links[cur])links[cur].classList.remove('on');cur=id;if(links[cur])links[cur].classList.add('on');
+    if(hs.length&&scrollY>0&&innerHeight+scrollY>=root.scrollHeight-2)id=hs[hs.length-1].id;
+    if(id===cur)return;if(links[cur])links[cur].classList.remove('on');cur=id;if(links[cur])links[cur].classList.add('on');follow();
   }
   if(nav){addEventListener('scroll',spy,{passive:true});spy()}
-  d.querySelectorAll('.toc-m a').forEach(function(a){a.addEventListener('click',function(){$('.toc-m').open=false})});
   addEventListener('beforeprint',function(){d.querySelectorAll('.answers').forEach(function(x){x.open=true})});
   // search within the published sections
   var q=$('.search input'), box=$('.hits');

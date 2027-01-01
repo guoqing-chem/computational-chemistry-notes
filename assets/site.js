@@ -1,7 +1,7 @@
 (function(){
   var d=document, root=d.documentElement, $=function(s){return d.querySelector(s)};
   function save(k,v){try{localStorage.setItem(k,v)}catch(e){}}
-  // 公式；KaTeX 载入失败时保留 LaTeX 原文
+  // math; if KaTeX fails to load, the LaTeX source stays visible
   if(window.katex)d.querySelectorAll('.math').forEach(function(e){
     katex.render(e.textContent,e,{displayMode:e.tagName==='DIV',throwOnError:false,strict:false});
   });
@@ -9,7 +9,7 @@
     var dark=root.dataset.theme?root.dataset.theme==='dark':matchMedia('(prefers-color-scheme:dark)').matches;
     root.dataset.theme=dark?'light':'dark';save('theme',root.dataset.theme);
   };
-  // 切换语言时停在同一节
+  // keep the same section when switching language
   var lang=$('.lang'), base=lang.getAttribute('href'), cur='';
   lang.onclick=function(){save('lang',lang.dataset.lang);lang.href=base+(cur?'#'+cur:'')};
   var menu=$('.menu'), nav=$('#nav');
@@ -24,7 +24,7 @@
   if(nav){addEventListener('scroll',spy,{passive:true});spy()}
   d.querySelectorAll('.toc-m a').forEach(function(a){a.addEventListener('click',function(){$('.toc-m').open=false})});
   addEventListener('beforeprint',function(){d.querySelectorAll('.answers').forEach(function(x){x.open=true})});
-  // 搜索：在已发布的各节里找
+  // search within the published sections
   var q=$('.search input'), box=$('.hits');
   function add(p,t,c){var e=d.createElement(t);e.textContent=c;p.appendChild(e);return e}
   q.oninput=function(){

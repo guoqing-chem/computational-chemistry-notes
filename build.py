@@ -1,34 +1,37 @@
 #!/usr/bin/env python3
-"""把 LaTeX 笔记转成网站。用法：python3 build.py
-原稿只有一份，就是两版 qc-handbook 里的 .tex；网页全部自动生成到 docs/，不要手改 docs/。
-发布新的一章：在 PUBLISHED 里加上章号，再运行一次。
+"""Turn the LaTeX notes into the website. Usage: python3 build.py
+The .tex files of the two editions are the only source and are kept outside this repository.
+docs/ and the chapter list in README.md are generated: do not edit them by hand.
+To publish a chapter, add its number to PUBLISHED, run this script, then commit and push.
+"python3 build.py check" test-converts every chapter without writing anything.
 """
 import html, json, re, shutil, sys
 from pathlib import Path
 
-PUBLISHED = [1]          # 已发布的章，例如 [1, 2, 3]
+PUBLISHED = [1]          # chapters that are online, e.g. [1, 2, 3]
 
 HERE = Path(__file__).resolve().parent
 OUT = HERE / 'docs'
+SITE = 'https://guoqing-chem.github.io/computational-chemistry-notes/'
 KATEX = 'https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/'
 LANG = {
- 'zh': dict(src=HERE.parent / 'chinese version/qc-handbook', html='zh-CN', other='en', switch='English',
-    title='计算化学笔记', sub='数学与算法', chap='第 {} 章', part='第{}篇', nums='一二三四五',
-    question='本章要解决的问题', card='数学小卡片：', answers='答案', note='笔记：', fig='图', show='点击展开',
-    start='开始阅读', contents='目录', home='首页', here='本章内容', soon='待更新', search='搜索', none='没有找到',
-    prev='上一章', next='下一章', theme='切换深浅色', menu='目录', soonref='这一章还没有更新'),
  'en': dict(src=HERE.parent / 'English version/qc-handbook', html='en', other='zh', switch='中文',
     title='Computational Chemistry Notes', sub='Mathematics and Algorithms', chap='Chapter {}', part='Part {}', nums=['I','II','III','IV','V'],
     question='Questions for this chapter', card='Math card: ', answers='Answers', note='Note: ', fig='Figure', show='click to open',
     start='Start reading', contents='Contents', home='Home', here='In this chapter', soon='coming soon', search='Search', none='No results',
     prev='Previous', next='Next', theme='Switch light/dark', menu='Contents', soonref='This chapter is not online yet'),
+ 'zh': dict(src=HERE.parent / 'chinese version/qc-handbook', html='zh-CN', other='en', switch='English',
+    title='计算化学笔记', sub='数学与算法', chap='第 {} 章', part='第{}篇', nums='一二三四五',
+    question='本章要解决的问题', card='数学小卡片：', answers='答案', note='笔记：', fig='图', show='点击展开',
+    start='开始阅读', contents='目录', home='首页', here='本章内容', soon='待更新', search='搜索', none='没有找到',
+    prev='上一章', next='下一章', theme='切换深浅色', menu='目录', soonref='这一章还没有更新'),
 }
 esc = html.escape
 
-# ---------- 读 LaTeX 的小工具 ----------
+# ---------- helpers for reading LaTeX ----------
 def group(s, i, o='{', c='}'):
-    """s[i] 是左括号；返回（括号里的内容，右括号之后的位置）"""
-    assert s[i] == o, f'缺少 {o}：{s[i:i+40]!r}'
+    """s[i] is the opening bracket; return (content, position after the closing bracket)"""
+    assert s[i] == o, f'expected {o}: {s[i:i+40]!r}'
     d, j = 0, i
     while j < len(s):
         if s[j] == '\\': j += 2; continue
@@ -37,18 +40,18 @@ def group(s, i, o='{', c='}'):
             d -= 1
             if d == 0: return s[i+1:j], j + 1
         j += 1
-    raise ValueError(f'括号没有配对：{s[i:i+60]!r}')
+    raise ValueError(f'unbalanced bracket: {s[i:i+60]!r}')
 
 def env_end(s, name, i):
-    """i 在 \\begin{name} 之后；返回（内容，\\end{name} 之后的位置）"""
+    """i is just after \\begin{name}; return (content, position after \\end{name})"""
     d = 1
     for m in re.compile(r'\\(begin|end)\{%s\}' % re.escape(name)).finditer(s, i):
         d += 1 if m[1] == 'begin' else -1
         if d == 0: return s[i:m.start()], m.end()
-    raise ValueError(f'环境没有结束：{name}')
+    raise ValueError(f'environment not closed: {name}')
 
 def split_top(s, sep):
-    """在最外层（不在括号、公式、环境里）按 sep 切开"""
+    """split at sep, but only outside brackets, math and environments"""
     out, cur, i, d, math, env = [], '', 0, 0, False, 0
     while i < len(s):
         if not d and not math and not env and s.startswith(sep, i) and not (sep == '\\item' and s[i+5:i+6].isalpha()):
@@ -69,14 +72,14 @@ class Chapter:
         self.s = re.sub(r'(?<!\\)%.*', '', text)
         self.toc, self.sec, self.figs, self.bold, self.used = [], 0, 0, False, []
 
-    # ---------- 行内 ----------
+    # ---------- inline ----------
     def math(self, x, display=False):
         x = re.sub(r'\\label\{[^}]*\}', '', x).strip().replace(r'\bm', r'\boldsymbol')
         if self.bold and not display: x = r'\boldsymbol{%s}' % x
         return f'<div class="math">{esc(x)}</div>' if display else f'<span class="math">{esc(x)}</span>'
 
     def ref(self, key):
-        if key not in self.labels: raise ValueError(f'找不到标签 {key}')
+        if key not in self.labels: raise ValueError(f'unknown label {key}')
         num, ch, anchor = self.labels[key]
         if ch not in PUBLISHED: return f'<span class="ref soon" title="{self.t["soonref"]}">{num}</span>'
         url = ('' if ch == self.n else f'ch{ch:02d}.html') + (f'#{anchor}' if anchor else ('#top' if ch == self.n else ''))
@@ -104,7 +107,7 @@ class Chapter:
                 if not m:
                     k = s[i+1]
                     lit = {'%':'%','&':'&amp;','_':'_','#':'#','$':'$','{':'{','}':'}',' ':' ',',':'&#8239;','\\':'<br>','-':'','/':''}
-                    if k not in lit: raise ValueError(f'不认识的符号 \\{k}：{s[i:i+40]!r}')
+                    if k not in lit: raise ValueError(f'unknown symbol \\{k}: {s[i:i+40]!r}')
                     o.append(lit[k]); i += 2; continue
                 cmd, i = m[1], m.end()
                 tags = {'textsubscript':'sub','textsuperscript':'sup','emph':'em','textit':'em','texttt':'code','small':None}
@@ -125,20 +128,20 @@ class Chapter:
                     o.append({'textdegree':'°','textbackslash':'\\','dots':'…','ldots':'…','quad':'&emsp;','qquad':'&emsp;&emsp;'}[cmd])
                     if s[i:i+2] == '{}': i += 2
                 elif cmd in ('small', 'par', 'noindent', 'centering', 'smallskip', 'medskip'): pass
-                else: raise ValueError(f'不认识的命令 \\{cmd}：{s[m.start():m.start()+60]!r}')
+                else: raise ValueError(f'unknown command \\{cmd}: {s[m.start():m.start()+60]!r}')
             else: o.append(esc(c, quote=False)); i += 1
         return ''.join(o)
 
     def para(self, s):
         h = self.inline(s.strip())
-        # 让“第 7 章”“Section 2.9”整个成为链接
+        # make the whole of "Section 2.9" or "第 7 章" the link, not just the number
         R = r'(<(a|span) class="ref[^>]*>)([\d.]+)(</(?:a|span)>)'
         h = re.sub(r'第&nbsp;' + R + r'&nbsp;章', r'\1第&nbsp;\3&nbsp;章\4', h)
         h = re.sub(r'(?<![\w>])' + R + r'&nbsp;节', r'\1\3&nbsp;节\4', h)
         h = re.sub(r'(Chapter|Section)&nbsp;' + R, r'\2\1&nbsp;\4\5', h)
         return h
 
-    # ---------- 段落以上 ----------
+    # ---------- blocks ----------
     def blocks(self, s):
         o, buf = [], ''
         def flush():
@@ -159,7 +162,7 @@ class Chapter:
                 flush(); body, i2 = env_end(s, m[2], i); o.append(self.env(m[2], body)); i = i2
             elif m[3]:
                 flush(); x, i = group(s, i); o.append(self.heading(m[3], m[4], x))
-            elif m[5]: _, i = group(s, i)      # 章名另外处理；标签由编号得到
+            elif m[5]: _, i = group(s, i)      # titles are handled elsewhere; labels come from scan()
             else:
                 for _ in range(3): _, i = group(s, i)
 
@@ -179,7 +182,7 @@ class Chapter:
         if name in ('itemize', 'enumerate'):
             b = re.sub(r'^\s*\[[^\]]*\]', '', b); tag = 'ul' if name == 'itemize' else 'ol'; li = []
             head, *items = split_top(b, '\\item')
-            if head.strip(): raise ValueError(f'列表开头有多余内容：{head[:50]!r}')
+            if head.strip(): raise ValueError(f'text before the first list item: {head[:50]!r}')
             for it in items:
                 h = self.blocks(it)
                 if h.count('<p>') == 1 and h.startswith('<p>'): h = h.replace('<p>', '', 1).replace('</p>', '', 1)
@@ -217,10 +220,10 @@ class Chapter:
             return self.math(b if name[0] == 'e' else r'\begin{aligned}%s\end{aligned}' % b, True)
         if name == 'quote': return f'<blockquote>{self.blocks(b)}</blockquote>'
         if name == 'center': return self.blocks(b)
-        raise ValueError(f'不认识的环境 {name}')
+        raise ValueError(f'unknown environment {name}')
 
 def scan(src, lang):
-    """从 main.tex 得到篇章结构，并给全书标签编号"""
+    """read the parts and chapters from main.tex and number every label"""
     parts, labels, titles, texts = [], {}, {}, {}
     main = re.sub(r'(?<!\\)%.*', '', (src / 'main.tex').read_text('utf8'))
     for m in re.finditer(r'\\part\{([^}]*)\}|\\include\{chapters/ch(\d+)\}', main):
@@ -280,7 +283,7 @@ def build_lang(lang, pub):
     for n in pub:
         c = Chapter(lang, n, texts[n], labels)
         try: body = c.blocks(c.s)
-        except Exception as e: sys.exit(f'{lang} 第 {n} 章转换失败：{e}')
+        except Exception as e: sys.exit(f'{lang} chapter {n} failed: {e}')
         ttl = c.para(titles[n])
         for g in c.used: shutil.copy(t['src'] / 'figures' / f'{g}.svg', d / 'img')
         for chunk in re.split(r'(?=<h2 )', body):
@@ -308,8 +311,20 @@ def build_lang(lang, pub):
     (d / 'index.html').write_text(page(lang, f'{t["title"]}: {t["sub"]}' if lang == 'en' else f'{t["title"]}：{t["sub"]}', home, 'index.html'), 'utf8')
     (d / 'search.js').write_text('window.SEARCH=' + json.dumps(index, ensure_ascii=False).replace('</', '<\\/') + ';', 'utf8')
 
+def update_readme():
+    """rewrite the chapter list in README.md between the two markers"""
+    t = LANG['en']; parts, labels, titles, _ = scan(t['src'], 'en'); o = []
+    for k, (p, cs) in enumerate(parts):
+        o.append(f'\n### {t["part"].format(t["nums"][k])}. {p}\n')
+        for c in cs:
+            x = html.unescape(re.sub(r'<[^>]+>', '', Chapter('en', c, '', labels).inline(titles[c])))
+            o.append(f'{c}. [{x}]({SITE}en/ch{c:02d}.html)' if c in PUBLISHED else f'{c}. {x} (coming soon)')
+    f = HERE / 'README.md'; s = f.read_text('utf8')
+    a, b = s.index('\n', s.index('<!-- chapters:start')) + 1, s.index('<!-- chapters:end')
+    f.write_text(s[:a] + '\n'.join(o) + '\n\n' + s[b:], 'utf8')
+
 def check():
-    """试转全书，只报告问题，不生成网页"""
+    """test-convert every chapter and report problems; writes nothing"""
     global PUBLISHED
     PUBLISHED = list(range(1, 18)); bad = 0
     for lang in LANG:
@@ -318,7 +333,7 @@ def check():
             c = Chapter(lang, n, texts[n], labels)
             try: c.blocks(c.s)
             except Exception as e: bad += 1; print(lang, n, e)
-    print('全书试转：', f'{bad} 章有问题' if bad else '34 章都能转换')
+    print(f'{bad} chapters have problems' if bad else 'All chapters of both editions convert')
 
 if __name__ == '__main__':
     if sys.argv[1:] == ['check']: check(); sys.exit()
@@ -329,7 +344,8 @@ if __name__ == '__main__':
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Computational Chemistry Notes 计算化学笔记</title>
 <script>var l;try{l=localStorage.getItem('lang')}catch(e){}
-if(l!=='zh'&&l!=='en')l=/^zh/i.test(navigator.language)?'zh':'en';location.replace(l+'/index.html')</script></head>
-<body><p><a href="zh/index.html">计算化学笔记</a> · <a href="en/index.html">Computational Chemistry Notes</a></p></body></html>
+if(l!=='zh'&&l!=='en')l='en';location.replace(l+'/index.html')</script></head>
+<body><p><a href="en/index.html">Computational Chemistry Notes</a> · <a href="zh/index.html">计算化学笔记</a></p></body></html>
 ''', 'utf8')
-    print('已生成：', OUT, '；章：', PUBLISHED)
+    update_readme()
+    print('Built', OUT, 'with chapters', PUBLISHED)

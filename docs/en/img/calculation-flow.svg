@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="382" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" viewBox="0 0 760 382" role="img" aria-label="The seven steps of a calculation, with two nested loops" font-size="14">
+<g>
+<rect x="225" y="10" width="310" height="36" rx="6" fill="none" stroke="#aeaea6" stroke-width="1.5">
+</rect>
+<text x="239" y="33" fill="#1a1a1a">1. Choose molecule, method, and basis set</text>
+<path d="M380 46 v14 m-4 -5 l4 5 l4 -5" fill="none" stroke="#aeaea6" stroke-width="1.5">
+</path>
+</g>
+<g>
+<rect x="225" y="64" width="310" height="36" rx="6" fill="none" stroke="#aeaea6" stroke-width="1.5">
+</rect>
+<text x="239" y="87" fill="#1a1a1a">2. Supply a set of atomic positions</text>
+<path d="M380 100 v14 m-4 -5 l4 5 l4 -5" fill="none" stroke="#aeaea6" stroke-width="1.5">
+</path>
+</g>
+<g>
+<rect x="225" y="118" width="310" height="36" rx="6" fill="none" stroke="#aeaea6" stroke-width="1.5">
+</rect>
+<text x="239" y="141" fill="#1a1a1a">3. Solve for a new electron distribution</text>
+<path d="M380 154 v14 m-4 -5 l4 5 l4 -5" fill="none" stroke="#aeaea6" stroke-width="1.5">
+</path>
+</g>
+<g>
+<rect x="225" y="172" width="310" height="36" rx="6" fill="none" stroke="#2468c8" stroke-width="1.5">
+</rect>
+<text x="239" y="195" fill="#1a1a1a">4. Has the distribution stopped changing?</text>
+<path d="M380 208 v14 m-4 -5 l4 5 l4 -5" fill="none" stroke="#aeaea6" stroke-width="1.5">
+</path>
+</g>
+<g>
+<rect x="225" y="226" width="310" height="36" rx="6" fill="none" stroke="#2468c8" stroke-width="1.5">
+</rect>
+<text x="239" y="249" fill="#1a1a1a">5. Are the forces on all atoms near zero?</text>
+<path d="M380 262 v14 m-4 -5 l4 5 l4 -5" fill="none" stroke="#aeaea6" stroke-width="1.5">
+</path>
+</g>
+<g>
+<rect x="225" y="280" width="310" height="36" rx="6" fill="none" stroke="#aeaea6" stroke-width="1.5">
+</rect>
+<text x="239" y="303" fill="#1a1a1a">6. Frequencies: valley floor or pass?</text>
+<path d="M380 316 v14 m-4 -5 l4 5 l4 -5" fill="none" stroke="#aeaea6" stroke-width="1.5">
+</path>
+</g>
+<g>
+<rect x="225" y="334" width="310" height="36" rx="6" fill="none" stroke="#aeaea6" stroke-width="1.5">
+</rect>
+<text x="239" y="357" fill="#1a1a1a">7. Accurate energy plus thermal motion</text>
+</g>
+<path d="M535 190 h26 v-54 h-24 m6 -5 l-6 5 l6 5" fill="none" stroke="#2468c8" stroke-width="2">
+</path>
+<path d="M225 244 h-26 v-162 h24 m-6 -5 l6 5 l-6 5" fill="none" stroke="#2468c8" stroke-width="2">
+</path>
+<text x="572" y="132" fill="#1a1a1a">Inner loop</text>
+<text x="572" y="152" fill="#5b5b57">Still changing: repeat</text>
+<text x="572" y="172" fill="#5b5b57">(Chapter 11)</text>
+<text x="188" y="136" text-anchor="end" fill="#1a1a1a">Outer loop</text>
+<text x="188" y="156" text-anchor="end" fill="#5b5b57">Forces left: move atoms</text>
+<text x="188" y="176" text-anchor="end" fill="#5b5b57">(Chapter 5)</text>
+</svg>

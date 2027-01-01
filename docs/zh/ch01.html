@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 1 章 计算化学有什么用 · 计算化学笔记</title>
+<script>try{var m=localStorage.getItem('theme');if(m)document.documentElement.dataset.theme=m}catch(e){}</script>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="search.js"></script>
+<script defer src="../assets/site.js"></script>
+</head>
+<body id="top" data-none="没有找到">
+<header class="bar">
+<button class="menu" aria-expanded="false" aria-controls="nav">目录</button>
+<a class="brand" href="index.html">计算化学笔记</a>
+<div class="search"><input type="search" placeholder="搜索" aria-label="搜索" autocomplete="off"><div class="hits" hidden></div></div>
+<a class="lang" href="../en/ch01.html" data-lang="en" lang="en">English</a>
+<button class="theme" aria-label="切换深浅色" title="切换深浅色">◐</button>
+</header>
+<div class="layout">
+<nav id="nav" class="side"><a class="homelink" href="index.html">首页</a><p class="part">第一篇<span>认识计算化学</span></p><ul><li><a href="ch01.html" aria-current=page><span class="n">1</span><span>计算化学有什么用</span></a></li><li><span class="off"><span class="n">2</span><span>分类总览：把所有名词放进一张地图</span><em>待更新</em></span></li><li><span class="off"><span class="n">3</span><span>常用软件：同一个方程，不同的做法</span><em>待更新</em></span></li></ul><p class="part">第二篇<span>不算电子：力场与运动</span></p><ul><li><span class="off"><span class="n">4</span><span>分子力学：把化学键看成弹簧</span><em>待更新</em></span></li><li><span class="off"><span class="n">5</span><span>几何优化：怎样找到能量最低的结构</span><em>待更新</em></span></li><li><span class="off"><span class="n">6</span><span>分子动力学：原子怎样随时间运动</span><em>待更新</em></span></li></ul><p class="part">第三篇<span>从薛定谔方程到矩阵方程</span></p><ul><li><span class="off"><span class="n">7</span><span>薛定谔方程：一切方法的起点</span><em>待更新</em></span></li><li><span class="off"><span class="n">8</span><span>变分原理：把解方程变成求最小值</span><em>待更新</em></span></li><li><span class="off"><span class="n">9</span><span>基组与重叠：用已知函数拼出轨道</span><em>待更新</em></span></li><li><span class="off"><span class="n">10</span><span>Hartree-Fock：每个电子感受平均作用</span><em>待更新</em></span></li><li><span class="off"><span class="n">11</span><span>自洽场循环：反复修正直到前后一致</span><em>待更新</em></span></li></ul><p class="part">第四篇<span>算得更准</span></p><ul><li><span class="off"><span class="n">12</span><span>电子相关：补上平均场漏掉的部分</span><em>待更新</em></span></li><li><span class="off"><span class="n">13</span><span>密度泛函理论：用电子密度算能量</span><em>待更新</em></span></li><li><span class="off"><span class="n">14</span><span>开壳层与多参考：一个行列式不够用时</span><em>待更新</em></span></li><li><span class="off"><span class="n">15</span><span>激发态：分子吸收光以后</span><em>待更新</em></span></li></ul><p class="part">第五篇<span>从公式到反应</span></p><ul><li><span class="off"><span class="n">16</span><span>积分怎样算：把公式变成数字</span><em>待更新</em></span></li><li><span class="off"><span class="n">17</span><span>梯度、频率与过渡态：从能量到反应</span><em>待更新</em></span></li></ul></nav>
+<main><p class="chapno">第 1 章</p><h1>计算化学有什么用</h1>
+<details class="toc-m"><summary>本章内容</summary><ul><li><a href="#sec-1.1"><span>1.1</span>先看一个问题：乙醇和甲醚，哪个更稳定</a></li><li><a href="#sec-1.2"><span>1.2</span>它能回答哪些问题</a></li><li><a href="#sec-1.3"><span>1.3</span>用在哪些领域</a></li><li><a href="#sec-1.4"><span>1.4</span>三个真实的例子</a></li><li><a href="#sec-1.5"><span>1.5</span>一次计算从头到尾</a></li><li><a href="#sec-1.6"><span>1.6</span>误差从哪里来：四次简化</a></li><li><a href="#sec-1.7"><span>1.7</span>要多准才够用</a></li><li><a href="#sec-1.8"><span>1.8</span>能做与不能做</a></li><li><a href="#sec-1.9"><span>1.9</span>怎样使用这本手册</a></li><li><a href="#end-1">小结</a></li><li><a href="#end-2">练习</a></li><li><a href="#end-3">本章资料来源</a></li></ul></details>
+<section class="box question"><p class="box-title">本章要解决的问题</p><p>计算化学能回答哪些化学问题？它给出的数字从哪里来，又能信到什么程度？</p></section>
+<p><a class="ext" href="https://zh.wikipedia.org/zh-cn/%E8%AE%A1%E7%AE%97%E5%8C%96%E5%AD%A6" target="_blank" rel="noopener">计算化学</a>用数学和物理定律去计算分子的性质：结构、能量、光谱、反应快慢。它的输入很少，只要告诉它有哪些原子、大致在什么位置。它的输出是一组数字，化学结论要由人从这些数字里读出来。</p>
+<p>本章先看一个完整的小例子，再看它能做什么、会错在哪里，最后给出全书的路线。</p>
+<p>能量单位在本章用 kcal/mol（1 kcal/mol <span class="math">= 4.184</span> kJ/mol）和 Hartree（1 Hartree <span class="math">= 627.5</span> kcal/mol）。Hartree 是量子化学里的自然单位，来历见<span class="ref soon" title="这一章还没有更新">第&nbsp;7&nbsp;章</span>。</p>
+<h2 id="sec-1.1"><span class="num">1.1</span>先看一个问题：乙醇和甲醚，哪个更稳定<a class="anchor" href="#sec-1.1" aria-label="link">#</a></h2>
+<p>乙醇 CH<sub>3</sub>CH<sub>2</sub>OH 和甲醚 CH<sub>3</sub>OCH<sub>3</sub> 的分子式都是 C<sub>2</sub>H<sub>6</sub>O，互为<a class="ext" href="https://zh.wikipedia.org/zh-cn/%E5%90%8C%E5%88%86%E5%BC%82%E6%9E%84" target="_blank" rel="noopener">同分异构体</a>。它们用同样的 9 个原子、同样的 26 个电子，只是连接方式不同。哪一种能量更低？</p>
+<p><strong>实验怎样回答。</strong> 把两种气体分别完全燃烧，产物都是 2 CO<sub>2</sub> + 3 H<sub>2</sub>O。谁放热更多，谁原来的能量就更高。由燃烧热得到的气态生成焓是：<a class="ext" href="https://webbook.nist.gov/cgi/cbook.cgi?ID=C115106&amp;Mask=F" target="_blank" rel="noopener">甲醚 <span class="math">-184.1</span> kJ/mol</a>，<a class="ext" href="https://webbook.nist.gov/cgi/cbook.cgi?ID=C64175&amp;Mask=F" target="_blank" rel="noopener">乙醇 <span class="math">-234 \pm 2</span> kJ/mol</a>。两者相减：</p>
+<div class="math">\Delta H = -184.1-(-234)\approx 50\ \text{kJ/mol}\approx 11.9\ \text{kcal/mol}</div>
+<ul><li><span class="math">\Delta H</span> 是焓变，这里指“乙醇变成甲醚”要吸收多少热。正数表示乙醇更稳定。</li></ul>
+<p><strong>计算怎样回答。</strong> 不烧任何东西，分别算出两个分子的总能量，再相减：</p>
+<div class="table" tabindex="0"><table><thead><tr><th>步骤</th><th>乙醇</th><th>甲醚</th></tr></thead><tbody><tr><td>找到能量最低的结构</td><td>9 个原子的位置</td><td>9 个原子的位置</td></tr><tr><td>算出电子和原子核的总能量 <span class="math">E</span></td><td><span class="math">-154.7809</span> Hartree</td><td><span class="math">-154.7637</span> Hartree</td></tr><tr><td>相减得 <span class="math">\Delta E</span></td><td></td><td>0.0172 Hartree <span class="math">= 10.8</span> kcal/mol</td></tr><tr><td>加上原子振动和热运动的差别</td><td></td><td><span class="math">-0.2</span> kcal/mol</td></tr><tr><td>得到 <span class="math">\Delta H</span></td><td></td><td>10.6 kcal/mol</td></tr></tbody></table></div>
+<p>这里的能量用一种叫 CCSD(T) 的方法、一套叫 def2-TZVP 的基组算出。名字先不用管，<span class="ref soon" title="这一章还没有更新">第&nbsp;2&nbsp;章</span>会解释。</p>
+<p>计算和实验都说乙醇更稳定，数值相差约 1 kcal/mol。换更大的基组，估计会升到约 12.2，与实验 11.9 相符（<span class="ref soon" title="这一章还没有更新">2.9&nbsp;节</span>给出过程）。</p>
+<p><strong>注意两个数字的大小。</strong> 一个乙醇分子的总能量约为 <span class="math">-97\,126</span> kcal/mol，而我们关心的差只有 10.8 kcal/mol，大约是总能量的九千分之一。这好比先称一艘载着人的船，再称空船，相减得到人的体重。计算化学的许多困难和许多技巧，都来自这一点。<a class="ref" href="#sec-1.6">1.6&nbsp;节</a>会看到，为什么这样相减仍然行得通。</p>
+<h2 id="sec-1.2"><span class="num">1.2</span>它能回答哪些问题<a class="anchor" href="#sec-1.2" aria-label="link">#</a></h2>
+<p>化学问题千变万化，落到计算上却只有几类：求一个能量，求能量怎样随位置变化，或者求分子对光、磁场的反应。</p>
+<div class="table wide" tabindex="0"><table><colgroup><col style="width:30.3%"><col style="width:27.5%"><col style="width:26.5%"><col style="width:15.7%"></colgroup><thead><tr><th>化学问题</th><th>实际计算的量</th><th>背后的数学操作</th><th>详见</th></tr></thead><tbody><tr><td>分子是什么形状？</td><td>能量最低的原子位置</td><td>找函数的最小值</td><td><span class="ref soon" title="这一章还没有更新">第&nbsp;5&nbsp;章</span></td></tr><tr><td>哪个异构体更稳定？反应放热吗？</td><td>能量差</td><td>两个数相减</td><td>第&nbsp;<span class="ref soon" title="这一章还没有更新">7</span>–<span class="ref soon" title="这一章还没有更新">13</span>&nbsp;章</td></tr><tr><td>反应快不快？选择性好不好？</td><td>过渡态与反应物的自由能差</td><td>找山口，再代入指数函数</td><td><span class="ref soon" title="这一章还没有更新">第&nbsp;17&nbsp;章</span></td></tr><tr><td>红外光谱的峰在哪里？</td><td>振动频率</td><td>能量的二阶导数</td><td><span class="ref soon" title="这一章还没有更新">第&nbsp;17&nbsp;章</span></td></tr><tr><td>分子是什么颜色？</td><td>基态与激发态的能量差</td><td>特征值问题</td><td><span class="ref soon" title="这一章还没有更新">第&nbsp;15&nbsp;章</span></td></tr><tr><td>核磁共振峰的位置？</td><td>原子核附近的磁屏蔽</td><td>能量对磁场求导</td><td>本章 <a class="ref" href="#sec-1.4">1.4&nbsp;节</a></td></tr><tr><td>两个分子结合得多紧？</td><td>结合能</td><td>三个能量相加减</td><td>第&nbsp;<span class="ref soon" title="这一章还没有更新">9</span>、<span class="ref soon" title="这一章还没有更新">13</span>&nbsp;章</td></tr><tr><td>液体怎样流动，蛋白质怎样折叠？</td><td>原子随时间的位置</td><td>一步一步推出下一刻</td><td><span class="ref soon" title="这一章还没有更新">第&nbsp;6&nbsp;章</span></td></tr></tbody></table></div>
+<p>看“数学操作”这一列：求最小值、求导、解特征值、按时间推进。全书讲的就是这几种操作怎样实现。</p>
+<h2 id="sec-1.3"><span class="num">1.3</span>用在哪些领域<a class="anchor" href="#sec-1.3" aria-label="link">#</a></h2>
+<ul><li><strong>有机反应与催化。</strong> 反应中间体和过渡态往往存在时间极短，很难直接看到。计算可以给出它们的结构和能量，用来比较几条可能的反应路线，或者判断一个催化剂好在哪里。</li>
+<li><strong>药物设计。</strong> <a class="ext" href="https://zh.wikipedia.org/zh-cn/%E8%8D%AF%E7%89%A9%E8%AE%BE%E8%AE%A1" target="_blank" rel="noopener">药物设计</a>关心小分子与蛋白质结合得多牢。先算后合成，可以少做许多分子。</li>
+<li><strong>材料。</strong> 电池、半导体、多孔材料的性质取决于原子在晶体里的排列。计算可以在合成以前先筛选成千上万种组成。</li>
+<li><strong>光谱与结构鉴定。</strong> 算出红外、紫外、核磁等光谱，与实验谱图比较，判断样品究竟是哪种结构。</li>
+<li><strong>难以做实验的条件。</strong> 地球内部的高压、星际空间的极低温、剧毒或易爆的物质，在计算里都只是另一组输入。</li></ul>
+<h2 id="sec-1.4"><span class="num">1.4</span>三个真实的例子<a class="anchor" href="#sec-1.4" aria-label="link">#</a></h2>
+<p><strong>例一：更正一个天然产物的结构。</strong> 2002 年报道的天然产物 hexacyclinol 曾被认为含有过氧桥。2006 年，Rychnovsky 用计算得到候选结构的碳-13 核磁共振化学位移，再与实验谱图比较，提出它其实是<a class="ext" href="https://pubmed.ncbi.nlm.nih.gov/16774284/" target="_blank" rel="noopener">另一个结构（双环氧化物）</a>。同年的全合成证实了新结构。</p>
+<p>比较的办法很朴素，就是求平均误差：</p>
+<div class="math">\text{平均误差}=\frac{1}{n}\sum_{i=1}^{n}\left|\delta_i^{\text{计算}}-\delta_i^{\text{实验}}\right|</div>
+<ul><li><span class="math">n</span> 是碳原子的数目；<span class="math">\delta</span> 是化学位移，表示峰的位置；下标 <span class="math">i</span> 表示第 <span class="math">i</span> 个碳。</li>
+<li><span class="math">\Sigma</span> 表示把 <span class="math">n</span> 项加起来，竖线表示取绝对值。</li>
+<li>每个候选结构算出一个平均误差，误差明显更小的那个更可能是真的。</li></ul>
+<p><strong>例二：预测药物分子结合得多牢。</strong> 有一类方法让一个小分子在计算中逐步“变成”另一个，再求出结合自由能的变化，叫<a class="ext" href="https://en.wikipedia.org/wiki/Free-energy_perturbation" target="_blank" rel="noopener">自由能微扰</a>。2023 年的一项<a class="ext" href="https://www.nature.com/articles/s42004-023-01019-9" target="_blank" rel="noopener">大规模测试</a>表明，仔细准备结构以后，它的准确度可以接近实验本身的重现性。对这项研究的<a class="ext" href="https://www.nature.com/articles/s41570-023-00552-4" target="_blank" rel="noopener">评述</a>统计，一半以上的预测与实验相差不到 1 kcal/mol，但仍有约 13% 相差超过 2 kcal/mol。这个例子同时说明了它的价值和风险。</p>
+<p><strong>例三：先算出催化剂，再去合成。</strong> 乙烷脱氢制乙烯常用昂贵的铂。研究者先计算碳原子和甲基在许多合金表面上的吸附能，用这两个数筛选，挑出 Ni<sub>3</sub>Mo。合成以后，它的乙烷转化率是 1.2%，在同样条件下铂只有 0.4%。这个例子收录在一篇<a class="ext" href="https://pmc.ncbi.nlm.nih.gov/articles/PMC11533209" target="_blank" rel="noopener">计算设计催化剂的综述</a>里，文中也列举了常见的失败原因。</p>
+<p>这个领域两次获得诺贝尔化学奖：<a class="ext" href="https://www.nobelprize.org/prizes/chemistry/1998/summary/" target="_blank" rel="noopener">1998 年</a>授予 Kohn（密度泛函理论）和 Pople（量子化学的计算方法）；<a class="ext" href="https://www.nobelprize.org/prizes/chemistry/2013/press-release/" target="_blank" rel="noopener">2013 年</a>授予 Karplus、Levitt 和 Warshel，表彰他们把量子力学与经典力学结合起来，处理复杂的大体系。</p>
+<h2 id="sec-1.5"><span class="num">1.5</span>一次计算从头到尾<a class="anchor" href="#sec-1.5" aria-label="link">#</a></h2>
+<p><a class="ref" href="#sec-1.1">1.1&nbsp;节</a>的例子只写了结果。中间的过程，绝大多数计算都相同：</p>
+<figure id="fig-1.1"><div class="pic" tabindex="0"><img src="img/calculation-flow.svg" alt="一次计算的七个步骤，中间有两层循环" width="760" height="382"></div><figcaption><b>图 1.1</b>一次计算从头到尾。内层循环调整电子，外层循环调整原子。</figcaption></figure>
+<ol><li><strong>选定分子、方法和基组。</strong> 还要写明总电荷和未成对电子的数目。</li>
+<li><strong>给出一组原子位置。</strong> 可以手工画，也可以取自晶体结构，不需要很准。</li>
+<li><strong>解电子的方程。</strong> 原子核先固定不动，求电子怎样分布，得到能量。</li>
+<li><strong>检查电子分布。</strong> 方程里含有电子分布，解出来的也是电子分布，所以要反复代入，直到前后一致。这叫<strong>自洽</strong>。</li>
+<li><strong>算出每个原子受的力。</strong> 还有力，就顺着力移动原子，回到第 2 步；力接近零，结构就找到了。</li>
+<li><strong>算频率。</strong> 确认它是谷底（稳定分子）还是山口（过渡态），同时得到原子振动的信息。</li>
+<li><strong>算精确能量，加热校正。</strong> 用更好的方法在这个结构上重算一次能量，再加上原子振动、转动和移动的贡献，得到可以与实验比较的焓或自由能。</li></ol>
+<p>两层循环是理解一切计算的关键。<span class="ref soon" title="这一章还没有更新">第&nbsp;17&nbsp;章</span>的例子（HCN 变成 HNC）把这七步完整走了一遍：能垒 47.7 kcal/mol，加上热校正后是 43.0 kcal/mol。由它可以推算，在室温下这个反应要等上千亿年。</p>
+<p><strong>第 3 步里藏着一个问题：电子不是一直在动吗？</strong> 是的。最基本的方程描述的正是电子怎样随时间变化。但在外界条件不变时，存在一类特殊的状态，它的电子分布和能量不随时间改变，叫<strong>定态</strong>。稳定分子就处在定态，所以可以把时间去掉，只求这个状态。<span class="ref soon" title="这一章还没有更新">第&nbsp;7&nbsp;章</span>会一步一步推出来。要研究光照下的过程，才需要把时间放回去（<span class="ref soon" title="这一章还没有更新">15.7&nbsp;节</span>）。</p>
+<h2 id="sec-1.6"><span class="num">1.6</span>误差从哪里来：四次简化<a class="anchor" href="#sec-1.6" aria-label="link">#</a></h2>
+<p>最基本的方程叫<strong>薛定谔方程</strong>。原则上它包含了几乎全部化学，可惜除了氢原子这样最简单的例子，它都解不开。于是要做简化。每做一次简化，就留下一种误差：</p>
+<div class="table wide" tabindex="0"><table><colgroup><col style="width:7.8%"><col style="width:28.4%"><col style="width:28.4%"><col style="width:14.1%"><col style="width:21.3%"></colgroup><thead><tr><th>简化</th><th>原来的困难</th><th>怎样简化</th><th>留下的误差</th><th>详见</th></tr></thead><tbody><tr><td>一</td><td>电子和原子核一起动</td><td>原子核重得多，先当作不动</td><td>通常很小</td><td><span class="ref soon" title="这一章还没有更新">7.9&nbsp;节</span></td></tr><tr><td>二</td><td>每个电子都受其他电子影响</td><td>用近似的方法处理电子之间的作用</td><td><strong>方法误差</strong></td><td>第&nbsp;<span class="ref soon" title="这一章还没有更新">10</span>、<span class="ref soon" title="这一章还没有更新">12</span>、<span class="ref soon" title="这一章还没有更新">13</span>&nbsp;章</td></tr><tr><td>三</td><td>电子的分布是未知的函数</td><td>用有限个已知函数去拼</td><td><strong>基组误差</strong></td><td><span class="ref soon" title="这一章还没有更新">第&nbsp;9&nbsp;章</span></td></tr><tr><td>四</td><td>方程要反复代入，积分要分块求和</td><td>算到足够准就停</td><td><strong>数值误差</strong></td><td>第&nbsp;<span class="ref soon" title="这一章还没有更新">11</span>、<span class="ref soon" title="这一章还没有更新">16</span>&nbsp;章</td></tr></tbody></table></div>
+<p>写成一个式子：</p>
+<div class="math">E_{\text{计算}} = E_{\text{真实}}+\delta_{\text{核}}+\delta_{\text{方法}}+\delta_{\text{基组}}+\delta_{\text{数值}}</div>
+<ul><li><span class="math">E</span> 是能量，每个 <span class="math">\delta</span> 表示一种误差，可正可负。</li></ul>
+<p><strong>用 H<sub>2</sub> 看看各有多大。</strong> 核间距取平衡值 0.74 Å：</p>
+<div class="table" tabindex="0"><table><thead><tr><th>怎样算</th><th>能量（Hartree）</th><th>与上一行相差</th></tr></thead><tbody><tr><td>Hartree-Fock 方法，最小基组 STO-3G</td><td><span class="math">-1.1167</span></td><td></td></tr><tr><td>精确方法，同样的基组</td><td><span class="math">-1.1373</span></td><td>12.9 kcal/mol，<strong>方法误差</strong></td></tr><tr><td>精确方法，无穷大的基组</td><td><span class="math">-1.1745</span></td><td>23.3 kcal/mol，<strong>基组误差</strong></td></tr></tbody></table></div>
+<p>第一行到第二行，基组没变，只改进了方法；第二行到第三行，方法没变，只改进了基组。所以方法和基组是两个独立的选择，只改进其中一个，另一种误差还在。这就是计算结果总要同时写出方法和基组的原因。数值误差在正常设置下远小于这两项。</p>
+<p><strong>既然误差有十几、几十 kcal/mol，<a class="ref" href="#sec-1.1">1.1&nbsp;节</a>的 10.8 怎么还可信？</strong> 因为我们要的是差。把两个分子的误差分别写出来再相减：</p>
+<div class="math">\Delta E_{\text{计算}}=\Delta E_{\text{真实}}+(\delta_{\text{甲醚}}-\delta_{\text{乙醇}})</div>
+<ul><li><span class="math">\delta</span> 是各自的总误差。两个分子越相似，<span class="math">\delta</span> 越接近，相减后剩下的越少。</li></ul>
+<p>真实的数字很有说服力。Hartree-Fock 忽略了一部分电子之间的作用，与 CCSD(T) 相比：</p>
+<div class="table wide" tabindex="0"><table><colgroup><col style="width:34.5%"><col style="width:24.1%"><col style="width:24.1%"><col style="width:17.3%"></colgroup><thead><tr><th>比较（同一基组 def2-TZVP）</th><th>Hartree-Fock</th><th>CCSD(T)</th><th>相差</th></tr></thead><tbody><tr><td>乙醇的总能量</td><td><span class="math">-154.1443</span> Hartree</td><td><span class="math">-154.7809</span> Hartree</td><td><strong>399 kcal/mol</strong></td></tr><tr><td>甲醚与乙醇的能量差</td><td>9.5 kcal/mol</td><td>10.8 kcal/mol</td><td><strong>1.3 kcal/mol</strong></td></tr></tbody></table></div>
+<p>总能量错了近 400 kcal/mol，差值只错了 1.3。这叫<strong>误差抵消</strong>。它也有失效的时候：如果反应前后的键型变化很大，例如把一根键完全拉断，两边的误差不再相似，相减就消不掉（<span class="ref soon" title="这一章还没有更新">10.8&nbsp;节</span>的 H<sub>2</sub> 就是例子）。</p>
+<p><strong>除此以外，还有一种误差与方程无关：算错了对象。</strong> 例如漏掉了更稳定的构象，或者实验在水里做，计算却放在真空里。方法再精确，也救不回来。</p>
+<h2 id="sec-1.7"><span class="num">1.7</span>要多准才够用<a class="anchor" href="#sec-1.7" aria-label="link">#</a></h2>
+<p><strong>答案取决于问题。</strong> 判断一个反应放热 50 还是吸热 50，误差 5 kcal/mol 无所谓；判断哪个产物更多，误差 1 kcal/mol 就可能把结论弄反。</p>
+<p>原因是反应速率与能垒是指数关系。两条反应路线的速率之比是：</p>
+<div class="math">\frac{k_1}{k_2}=e^{\Delta\Delta G/RT}</div>
+<ul><li><span class="math">k_{1}</span>、<span class="math">k_{2}</span> 是两条路线的速率常数。</li>
+<li><span class="math">\Delta\Delta G</span> 是第二条路线的能垒比第一条高多少。</li>
+<li><span class="math">R</span> 是气体常数，<span class="math">T</span> 是温度。25 °C 时 <span class="math">RT = 0.592</span> kcal/mol。</li>
+<li><span class="math">e</span> 约等于 2.718。指数越大，结果增长得越快；指数函数的性质见<span class="ref soon" title="这一章还没有更新">第&nbsp;4&nbsp;章</span>的数学小卡片。</li></ul>
+<p>代入几个数：</p>
+<div class="table" tabindex="0"><table><thead><tr><th>能垒差 <span class="math">\Delta\Delta G</span>（kcal/mol）</th><th>速率之比</th><th>两种产物的比例</th></tr></thead><tbody><tr><td>0</td><td>1</td><td>50 : 50</td></tr><tr><td>0.5</td><td>2.3</td><td>70 : 30</td></tr><tr><td>1.0</td><td>5.4</td><td>84 : 16</td></tr><tr><td>1.4</td><td>10.6</td><td>91 : 9</td></tr><tr><td>2.0</td><td>29</td><td>97 : 3</td></tr><tr><td>3.0</td><td>158</td><td>99.4 : 0.6</td></tr></tbody></table></div>
+<p>差 1 kcal/mol，产物比例就从 50 : 50 变成 84 : 16。所以人们把 <strong>1 kcal/mol 称为“化学精度”</strong>，当作努力的目标。</p>
+<p><strong>那么能达到吗？</strong> 小分子用最精确的方法可以。常用的密度泛函方法，反应能和能垒的误差多在几个 kcal/mol，要看体系和泛函。因此实际工作中常用三个办法：</p>
+<ul><li><strong>比较相似的体系。</strong> 两个只差一处构型的过渡态，误差大部分抵消，差值比各自的数值可靠得多。</li>
+<li><strong>先用已知实验检验。</strong> 用同一方法计算几个已有实验值的类似反应，看偏差多大。</li>
+<li><strong>换方法再算一次。</strong> 几种原理不同的方法给出同样的趋势，结论才比较牢靠。</li></ul>
+<h2 id="sec-1.8"><span class="num">1.8</span>能做与不能做<a class="anchor" href="#sec-1.8" aria-label="link">#</a></h2>
+<div class="table" tabindex="0"><table><colgroup><col style="width:43.2%"><col style="width:56.8%"></colgroup><thead><tr><th>能做</th><th>不能做</th></tr></thead><tbody><tr><td>给出看不见的中间体和过渡态的结构、能量</td><td>自己想出一条没有人给它的反应路线（自动搜索方法可以帮忙，但也有范围）</td></tr><tr><td>比较几种假设，排除能量上不合理的</td><td>证明某个机理一定正确，它只能说“与计算相符”</td></tr><tr><td>把总效果拆开：静电、排斥、色散各占多少</td><td>处理没有放进模型的因素，例如杂质、搅拌、溶解慢</td></tr><tr><td>在合成之前筛选大量分子或材料</td><td>保证筛出来的分子能合成、稳定、无毒</td></tr><tr><td>帮助指认光谱和结构</td><td>代替实验作最后的判断</td></tr></tbody></table></div>
+<p>计算和实验是互相检验的关系。计算提出可以测量的预测，实验去测；实验出现意外，计算帮助寻找原因。</p>
+<h2 id="sec-1.9"><span class="num">1.9</span>怎样使用这本手册<a class="anchor" href="#sec-1.9" aria-label="link">#</a></h2>
+<p>全书只有一条主线：<strong>从一个方程出发，看清每种方法各改动了哪里。</strong></p>
+<div class="table wide" tabindex="0"><table><colgroup><col style="width:26.4%"><col style="width:49.6%"><col style="width:24.0%"></colgroup><thead><tr><th>部分</th><th>要解决什么</th><th>主要例子</th></tr></thead><tbody><tr><td>第一篇（第&nbsp;<a class="ref" href="#top">1</a>–<span class="ref soon" title="这一章还没有更新">3</span>&nbsp;章）</td><td>有哪些问题、方法和软件，彼此是什么关系</td><td>乙醇与甲醚、Na<sup>+</sup>、H<sub>2</sub></td></tr><tr><td>第二篇（第&nbsp;<span class="ref soon" title="这一章还没有更新">4</span>–<span class="ref soon" title="这一章还没有更新">6</span>&nbsp;章）</td><td>不算电子：把原子当作小球，把键当作弹簧，让它们运动</td><td>H<sub>2</sub>、丁烷、氩</td></tr><tr><td>第三篇（第&nbsp;<span class="ref soon" title="这一章还没有更新">7</span>–<span class="ref soon" title="这一章还没有更新">11</span>&nbsp;章）</td><td>开始算电子：从薛定谔方程到一套能算的矩阵方程</td><td>H、He、H<sub>2</sub>、HeH<sup>+</sup></td></tr><tr><td>第四篇（第&nbsp;<span class="ref soon" title="这一章还没有更新">12</span>–<span class="ref soon" title="这一章还没有更新">15</span>&nbsp;章）</td><td>算得更准，处理更难的情形</td><td>H<sub>2</sub>、N<sub>2</sub>、Ar<sub>2</sub>、甲醛</td></tr><tr><td>第五篇（第&nbsp;<span class="ref soon" title="这一章还没有更新">16</span>–<span class="ref soon" title="这一章还没有更新">17</span>&nbsp;章）</td><td>积分怎样算，能量怎样变成反应的结论</td><td>H<sub>2</sub>、HCN</td></tr></tbody></table></div>
+<p>几条建议：</p>
+<ul><li><strong><span class="ref soon" title="这一章还没有更新">第&nbsp;2&nbsp;章</span>当作地图来用。</strong> 第一遍只求知道有哪些名词、各属于哪一类；读完后面的章节再回来看，会清楚得多。</li>
+<li><strong>第&nbsp;<span class="ref soon" title="这一章还没有更新">7</span>&nbsp;到<span class="ref soon" title="这一章还没有更新">第&nbsp;11&nbsp;章</span>按顺序读。</strong> 每一章都用到前一章的结果。其余各篇可以按需要挑选。</li>
+<li><strong>例子要动笔算。</strong> 书中的例子大多可以用计算器完成。亲手代入一遍，比读三遍有用。</li>
+<li><strong>数学小卡片不用一次读懂。</strong> 先看“是什么”和“这里算什么”，用到时再点开链接学习。</li></ul>
+<h2 id="end-1">小结<a class="anchor" href="#end-1" aria-label="link">#</a></h2>
+<ul><li>计算化学输入原子的种类和大致位置，输出能量、结构、光谱和随时间的变化。</li>
+<li>一次计算有两层循环：内层调整电子，外层调整原子。</li>
+<li>误差来自四次简化，其中方法误差和基组误差最重要，两者要分别改进。</li>
+<li>化学关心的是能量差。相似的体系相减，大部分误差会抵消。</li>
+<li>能垒差 1 kcal/mol，速率就差约 5 倍，所以对精度的要求很高。</li></ul>
+<h2 id="end-2">练习<a class="anchor" href="#end-2" aria-label="link">#</a></h2>
+<ol><li>某方法算出两个异构体的总能量是 <span class="math">-230.7120</span> 和 <span class="math">-230.7051</span> Hartree。相差多少 kcal/mol？哪个更稳定？</li>
+<li>两个过渡态的能垒相差 1.0 kcal/mol，计算误差是 <span class="math">\pm 1.0</span> kcal/mol。产物比例可能在什么范围？这个计算能确定主要产物吗？</li>
+<li>为什么说“H<sub>2</sub> 用精确方法加最小基组”仍然不是精确结果？误差还剩多少？</li>
+<li>某人用很精确的方法计算了一个柔性分子的一种构象，结果与实验不符。除了方法误差，还可能是什么原因？</li></ol>
+<details class="box answers"><summary>答案<span>点击展开</span></summary><ol><li>相差 0.0069 Hartree，<span class="math">0.0069 \times 627.5 = 4.3</span> kcal/mol。数值更低（更负）的第一个更稳定。</li>
+<li>真实的差在 0 到 2.0 kcal/mol 之间，查 <a class="ref" href="#sec-1.7">1.7&nbsp;节</a>的表，比例在 50 : 50 到 97 : 3 之间。只能说倾向于第一种产物，不能确定程度，最好与类似的已知反应比较。</li>
+<li>基组误差还在。最小基组的 <span class="math">-1.1373</span> 与真实的 <span class="math">-1.1745</span> Hartree 相差 0.0372 Hartree，即 23.3 kcal/mol。</li>
+<li>可能漏掉了更稳定的构象；也可能没有考虑溶剂，或者没有加热校正。这些都属于“算错了对象”。</li></ol></details>
+<h2 id="end-3">本章资料来源<a class="anchor" href="#end-3" aria-label="link">#</a></h2>
+<ul><li>乙醇和甲醚的计算：结构和热校正用 B3LYP/def2-SVP，能量用 CCSD(T)/def2-TZVP（内层电子不参与相关计算），为本手册计算。实验生成焓取自 NIST Chemistry WebBook，两者之差的不确定度约 0.5 kcal/mol，主要来自乙醇。</li>
+<li>hexacyclinol 的结构更正：<a class="ext" href="https://pubmed.ncbi.nlm.nih.gov/16774284/" target="_blank" rel="noopener">Rychnovsky, Org. Lett. 2006</a>；背景介绍见<a class="ext" href="https://en.wikipedia.org/wiki/Hexacyclinol" target="_blank" rel="noopener">维基百科</a>和<a class="ext" href="https://www.frontiersin.org/articles/10.3389/fntpr.2023.1321043/full" target="_blank" rel="noopener">计算核磁的综述</a>。</li>
+<li>结合自由能的准确度：<a class="ext" href="https://www.nature.com/articles/s42004-023-01019-9" target="_blank" rel="noopener">Ross 等, Commun. Chem. 2023</a>。</li>
+<li>催化剂设计的成功与失败：<a class="ext" href="https://pmc.ncbi.nlm.nih.gov/articles/PMC11533209" target="_blank" rel="noopener">J. Phys. Chem. C 2024 综述</a>。</li>
+<li>怎样为实际问题选择计算方案：<a class="ext" href="https://pmc.ncbi.nlm.nih.gov/articles/PMC9826355" target="_blank" rel="noopener">Bursch 等, Angew. Chem. 2022</a>，免费全文，适合读完全书后阅读。</li></ul>
+<div class="pager"><span></span><span class="next off"><small>下一章</small>分类总览：把所有名词放进一张地图<em>待更新</em></span></div></main>
+<aside class="toc"><p>本章内容</p><ul><li><a href="#sec-1.1"><span>1.1</span>先看一个问题：乙醇和甲醚，哪个更稳定</a></li><li><a href="#sec-1.2"><span>1.2</span>它能回答哪些问题</a></li><li><a href="#sec-1.3"><span>1.3</span>用在哪些领域</a></li><li><a href="#sec-1.4"><span>1.4</span>三个真实的例子</a></li><li><a href="#sec-1.5"><span>1.5</span>一次计算从头到尾</a></li><li><a href="#sec-1.6"><span>1.6</span>误差从哪里来：四次简化</a></li><li><a href="#sec-1.7"><span>1.7</span>要多准才够用</a></li><li><a href="#sec-1.8"><span>1.8</span>能做与不能做</a></li><li><a href="#sec-1.9"><span>1.9</span>怎样使用这本手册</a></li><li><a href="#end-1">小结</a></li><li><a href="#end-2">练习</a></li><li><a href="#end-3">本章资料来源</a></li></ul></aside>
+</div>
+</body>
+</html>
